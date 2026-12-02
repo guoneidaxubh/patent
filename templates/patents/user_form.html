@@ -1,0 +1,23 @@
+{% extends 'patents/base.html' %}
+{% block title %}新增账号{% endblock %}
+{% block content %}
+<div class="card mx-auto" style="max-width: 600px;">
+    <div class="card-header">新增成员账号</div>
+    <div class="card-body">
+        <p class="text-muted">创建后，该成员即可登录并查看/新增专利、发起提醒。</p>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary">创建账号</button>
+            <a href="{% url 'user_list' %}" class="btn btn-outline-secondary">取消</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

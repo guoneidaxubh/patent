@@ -1,0 +1,28 @@
+{% comment %}「删除」按钮 + 确认弹窗，核对年费信息后提交。用法：{% include 'patents/_fee_delete_modal.html' with fee=fee %}{% endcomment %}
+<button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#delFee{{ fee.pk }}">删除</button>
+<div class="modal fade" id="delFee{{ fee.pk }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog"><div class="modal-content">
+        <form method="post" action="{% url 'fee_delete' fee.pk %}">
+            {% csrf_token %}
+            <div class="modal-header">
+                <h5 class="modal-title">确认删除年费记录</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">确定要删除以下年费记录吗？删除后不可恢复。</p>
+                <table class="table table-sm mb-0">
+                    <tbody>
+                        <tr><th style="width:40%">专利名称</th><td>{{ fee.patent.title }}</td></tr>
+                        <tr><th>年费年度</th><td>第{{ fee.year }}年</td></tr>
+                        <tr><th>金额</th><td>¥{{ fee.amount }}</td></tr>
+                        <tr><th>缴费截止日期</th><td>{{ fee.due_date }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="submit" class="btn btn-danger">确认删除</button>
+            </div>
+        </form>
+    </div></div>
+</div>

@@ -1,0 +1,43 @@
+{% extends 'patents/base.html' %}
+{% block title %}{% if is_create %}新增专利{% else %}编辑专利{% endif %}{% endblock %}
+{% block content %}
+<div class="card mx-auto" style="max-width: 720px;">
+    <div class="card-header">{% if is_create %}新增专利{% else %}编辑专利{% endif %}</div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {% for err in form.non_field_errors %}<div>{{ err }}</div>{% endfor %}
+            </div>
+            {% endif %}
+            {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary">保存</button>
+            <a href="{% if is_create %}{% url 'patent_list' %}{% else %}{% url 'patent_detail' patent.pk %}{% endif %}" class="btn btn-outline-secondary">取消</a>
+        </form>
+    </div>
+</div>
+
+{% if is_create %}
+<div class="card mx-auto mt-4" style="max-width: 720px;">
+    <div class="card-header">Excel 批量录入</div>
+    <div class="card-body">
+        <p class="text-muted mb-2">按「专利列表」导出的 Excel 格式批量录入，表头需与导出文件一致。可先<a href="{% url 'patent_import_template' %}">下载录入模板</a>。</p>
+        <form method="post" action="{% url 'patent_import' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="input-group">
+                <input type="file" name="file" accept=".xlsx,.xlsm" class="form-control" required>
+                <button type="submit" class="btn btn-outline-success">导入 Excel</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

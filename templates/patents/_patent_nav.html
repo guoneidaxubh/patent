@@ -1,0 +1,12 @@
+<div class="d-flex justify-content-between">
+    {% if prev_patent %}
+    <a href="{% url 'patent_detail' prev_patent.pk %}{{ nav_qs }}" class="btn btn-outline-secondary btn-sm">← 上一个</a>
+    {% else %}
+    <span class="btn btn-outline-secondary btn-sm disabled">← 上一个</span>
+    {% endif %}
+    {% if next_patent %}
+    <a href="{% url 'patent_detail' next_patent.pk %}{{ nav_qs }}" class="btn btn-outline-secondary btn-sm">下一个 →</a>
+    {% else %}
+    <span class="btn btn-outline-secondary btn-sm disabled">下一个 →</span>
+    {% endif %}
+</div>

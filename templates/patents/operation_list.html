@@ -1,0 +1,58 @@
+{% extends 'patents/base.html' %}
+{% block title %}操作记录{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3>操作记录</h3>
+</div>
+
+<div class="card">
+    <div class="card-header">可撤回上一步操作</div>
+    <div class="card-body p-0">
+        {% if operations %}
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+            <tr><th>时间</th><th>操作人</th><th>操作类型</th><th>操作说明</th><th></th></tr>
+            </thead>
+            <tbody>
+            {% for op in operations %}
+            <tr>
+                <td>{{ op.created_at|date:'Y-m-d H:i' }}</td>
+                <td>{{ op.operator|display_name|default:'—' }}</td>
+                <td><span class="badge bg-secondary">{{ op.get_action_display }}</span></td>
+                <td>{{ op.description }}</td>
+                <td class="text-end">
+                    <button class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#undoOp{{ op.pk }}">撤回</button>
+                    <div class="modal fade" id="undoOp{{ op.pk }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog"><div class="modal-content">
+                            <form method="post" action="{% url 'operation_undo' op.pk %}">
+                                {% csrf_token %}
+                                <div class="modal-header">
+                                    <h5 class="modal-title">撤回操作</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    确认撤回以下操作吗？<br>
+                                    <strong>{{ op.get_action_display }}</strong>：{{ op.description }}
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                                    <button type="submit" class="btn btn-warning">确认撤回</button>
+                                </div>
+                            </form>
+                        </div></div>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="p-3 text-muted">暂无操作记录。</div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="mt-3">
+    {% include 'patents/_pagination.html' with page_obj=operations %}
+</div>
+{% endblock %}

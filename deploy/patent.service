@@ -1,0 +1,15 @@
+[Unit]
+Description=专利管理系统 Gunicorn (Django)
+After=network.target
+
+[Service]
+User=hcy
+Group=hcy
+WorkingDirectory=/home/hcy/专利管理系统
+Environment=DJANGO_SETTINGS_MODULE=config.settings_prod
+ExecStart=/home/hcy/专利管理系统/.venv/bin/gunicorn --workers 3 --bind 127.0.0.1:8017 config.wsgi:application
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

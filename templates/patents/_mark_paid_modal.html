@@ -1,0 +1,38 @@
+{% comment %}「标记已缴」按钮 + 确认弹窗：核对信息并填写缴费日期、缴费人。用法：{% include 'patents/_mark_paid_modal.html' with fee=fee %}{% endcomment %}
+<button class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#payFee{{ fee.pk }}">标记已缴</button>
+<div class="modal fade" id="payFee{{ fee.pk }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog"><div class="modal-content">
+        <form method="post" action="{% url 'fee_mark_paid' fee.pk %}">
+            {% csrf_token %}
+            <div class="modal-header">
+                <h5 class="modal-title">确认是否已缴纳</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">请核对以下专利年费信息，确认该年费是否已缴纳：</p>
+                <table class="table table-sm mb-3">
+                    <tbody>
+                        <tr><th style="width:40%">专利名称</th><td>{{ fee.patent.title }}</td></tr>
+                        <tr><th>年费年度</th><td>第{{ fee.year }}年</td></tr>
+                        <tr><th>金额</th><td>¥{{ fee.amount }}</td></tr>
+                        <tr><th>缴费截止日期</th><td>{{ fee.due_date }}</td></tr>
+                        <tr><th>负责人</th><td>{{ fee.patent.owner|display_name|default:'—' }}</td></tr>
+                    </tbody>
+                </table>
+                <p class="mb-2">请填写缴费信息：</p>
+                <div class="mb-3">
+                    <label class="form-label">缴费日期</label>
+                    <input type="date" name="paid_date" class="form-control" value="{% now 'Y-m-d' %}">
+                </div>
+                <div>
+                    <label class="form-label">缴费人</label>
+                    <input type="text" name="payer" class="form-control" placeholder="请输入缴费人姓名">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="submit" class="btn btn-success">确认已缴</button>
+            </div>
+        </form>
+    </div></div>
+</div>

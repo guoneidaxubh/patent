@@ -1,0 +1,202 @@
+{% extends 'patents/base.html' %}
+{% block title %}{{ patent.title }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>{{ patent.title }}</h3>
+    {% if is_admin %}
+    <div>
+        <a href="{% url 'patent_edit' patent.pk %}" class="btn btn-outline-primary btn-sm">编辑</a>
+        <a href="{% url 'patent_delete' patent.pk %}" class="btn btn-outline-danger btn-sm">删除</a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="mb-3">{% include 'patents/_patent_nav.html' %}</div>
+
+<div class="card mb-4"><div class="card-header">基本信息</div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4 mb-2"><strong>类型：</strong>{{ patent.patent_type|default:'—' }}</div>
+            <div class="col-md-4 mb-2"><strong>当前状态：</strong><span class="badge {{ patent.status|status_badge }}">{{ patent.status|default:'—' }}</span></div>
+            <div class="col-md-4 mb-2"><strong>负责人：</strong>{{ patent.owner|display_name|default:'—' }}</div>
+            <div class="col-md-4 mb-2"><strong>申请号：</strong>{{ patent.application_number|default:'—' }}</div>
+            <div class="col-md-4 mb-2"><strong>专利号：</strong>{{ patent.patent_number|default:'—' }}</div>
+            <div class="col-md-4 mb-2"><strong>代理机构：</strong>{{ patent.agency|default:'—' }}</div>
+            <div class="col-md-6 mb-2"><strong>申请人：</strong>{{ patent.applicant|default:'—' }}</div>
+            <div class="col-md-6 mb-2"><strong>发明人：</strong>{{ patent.inventor|default:'—' }}</div>
+        </div>
+        {% if patent.note %}<hr><div class="text-muted">{{ patent.note|linebreaks }}</div>{% endif %}
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card mb-4"><div class="card-header d-flex justify-content-between align-items-center">
+            <span>时间节点（时间线）</span>
+            {% if is_admin %}<a href="{% url 'node_add' patent.pk %}" class="btn btn-sm btn-primary">添加节点</a>{% endif %}
+        </div>
+            <div class="card-body">
+                {% if nodes %}
+                <ul class="list-unstyled">
+                    {% for node in nodes %}
+                    <li class="mb-3">
+                        <div class="d-flex">
+                            <div class="me-3 text-end" style="min-width: 90px;">
+                                <span class="badge {% if node.status == 'done' %}bg-success{% elif node.status == 'in_progress' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ node.get_status_display }}</span>
+                            </div>
+                            <div class="flex-grow-1 border-start ps-3">
+                                <div class="fw-bold">{{ node.name }}
+                                    {% if is_admin %}<a href="{% url 'node_edit' node.pk %}" class="small ms-2 text-muted">编辑</a>{% endif %}
+                                    {% if not is_admin and forloop.last and node.status != 'done' %}
+                                    <button class="btn btn-sm btn-outline-warning py-0 ms-2" data-bs-toggle="modal" data-bs-target="#remindNode{{ node.pk }}">提醒管理员</button>
+                                    {% endif %}
+                                </div>
+                                <div class="text-muted small">{{ node.date|default:'日期未定' }}{% if node.note %} · {{ node.note }}{% endif %}</div>
+                            </div>
+                        </div>
+                        {% if not is_admin and forloop.last and node.status != 'done' %}
+                        <div class="modal fade" id="remindNode{{ node.pk }}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog"><div class="modal-content">
+                                <form method="post" action="{% url 'node_remind' node.pk %}">
+                                    {% csrf_token %}
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">提醒管理员：{{ node.name }}</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <label class="form-label">提醒内容</label>
+                                        <textarea name="message" class="form-control" rows="3" placeholder="请输入要提醒管理员的内容"></textarea>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                                        <button type="submit" class="btn btn-warning">发送提醒</button>
+                                    </div>
+                                </form>
+                            </div></div>
+                        </div>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="text-muted">暂无时间节点。</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card mb-4"><div class="card-header d-flex justify-content-between align-items-center">
+            <span>年费记录</span>
+            {% if is_admin %}<a href="{% url 'fee_add' patent.pk %}" class="btn btn-sm btn-primary">添加年费</a>{% endif %}
+        </div>
+            <div class="card-body p-0">
+                {% if fees %}
+                <table class="table table-sm mb-0 align-middle">
+                    <thead><tr><th>年度</th><th>金额</th><th>截止</th><th>状态</th><th></th></tr></thead>
+                    <tbody>
+                    {% for fee in fees %}
+                    <tr>
+                        <td>第{{ fee.year }}年</td>
+                        <td>¥{{ fee.amount }}</td>
+                        <td>{{ fee.due_date }}</td>
+                        <td>
+                            {% if fee.paid %}<span class="badge bg-success">已缴</span>
+                            {% elif fee.is_overdue %}<span class="badge bg-danger">已逾期</span>
+                            {% else %}<span class="badge bg-warning text-dark">未缴</span>{% endif %}
+                        </td>
+                        <td class="text-nowrap">
+                            {% if is_admin %}
+                            {% if not fee.paid %}
+                            {% include 'patents/_mark_paid_modal.html' with fee=fee %}
+                            {% endif %}
+                            <a href="{% url 'fee_edit' fee.pk %}" class="btn btn-sm btn-outline-primary">编辑</a>
+                            {% elif not is_admin and not fee.paid %}
+                            <button class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#remindFee{{ fee.pk }}">提醒管理员</button>
+                            <div class="modal fade" id="remindFee{{ fee.pk }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog"><div class="modal-content">
+                                    <form method="post" action="{% url 'fee_remind' fee.pk %}">
+                                        {% csrf_token %}
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">提醒管理员：第{{ fee.year }}年年费</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <label class="form-label">提醒内容</label>
+                                            <textarea name="message" class="form-control" rows="3" placeholder="请输入要提醒管理员的内容"></textarea>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                                            <button type="submit" class="btn btn-warning">发送提醒</button>
+                                        </div>
+                                    </form>
+                                </div></div>
+                            </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="p-3 text-muted">暂无年费记录。</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card"><div class="card-header">提醒记录</div>
+            <div class="card-body p-0">
+                {% if reminders %}
+                <ul class="list-group list-group-flush">
+                    {% for r in reminders %}
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <span class="badge bg-info text-dark">{{ r.get_reminder_type_display }}</span>
+                                {% if r.status == 'pending' %}<span class="badge bg-warning text-dark">待处理</span>{% else %}<span class="badge bg-success">已处理</span>{% endif %}
+                                <span class="small text-muted">{{ r.sender.username }} · {{ r.created_at|date:'Y-m-d H:i' }}</span>
+                            </div>
+                            {% if is_admin and r.status == 'pending' %}
+                            <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#doneReminder{{ r.pk }}">处理完成</button>
+                            {% endif %}
+                        </div>
+                        <div class="small mt-1">{{ r.message }}</div>
+                        {% if r.reply %}<div class="small text-success mt-1">回复：{{ r.reply }}</div>{% endif %}
+
+                        {% if is_admin and r.status == 'pending' %}
+                        <div class="modal fade" id="doneReminder{{ r.pk }}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog"><div class="modal-content">
+                                <form method="post" action="{% url 'reminder_done' r.pk %}">
+                                    {% csrf_token %}
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">回复成员处理完成</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <label class="form-label">回复内容</label>
+                                        <textarea name="reply" class="form-control" rows="3" placeholder="请输入要回复成员的内容"></textarea>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                                        <button type="submit" class="btn btn-success">确认处理完成</button>
+                                    </div>
+                                </form>
+                            </div></div>
+                        </div>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="p-3 text-muted">暂无提醒记录。</div>
+                {% endif %}
+                <div class="p-2">
+                    {% include 'patents/_pagination.html' with page_obj=reminders %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">{% include 'patents/_patent_nav.html' %}</div>
+{% endblock %}

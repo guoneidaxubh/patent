@@ -1,0 +1,21 @@
+{% if page_obj.has_other_pages %}
+<nav aria-label="分页">
+  <ul class="pagination pagination-sm mb-0">
+    {% if page_obj.has_previous %}
+    <li class="page-item"><a class="page-link" href="?{{ page_param|default:'page' }}=1{{ querystring }}">«</a></li>
+    <li class="page-item"><a class="page-link" href="?{{ page_param|default:'page' }}={{ page_obj.previous_page_number }}{{ querystring }}">上一页</a></li>
+    {% else %}
+    <li class="page-item disabled"><span class="page-link">«</span></li>
+    <li class="page-item disabled"><span class="page-link">上一页</span></li>
+    {% endif %}
+    <li class="page-item disabled"><span class="page-link">第 {{ page_obj.number }} / {{ page_obj.paginator.num_pages }} 页</span></li>
+    {% if page_obj.has_next %}
+    <li class="page-item"><a class="page-link" href="?{{ page_param|default:'page' }}={{ page_obj.next_page_number }}{{ querystring }}">下一页</a></li>
+    <li class="page-item"><a class="page-link" href="?{{ page_param|default:'page' }}={{ page_obj.paginator.num_pages }}{{ querystring }}">»</a></li>
+    {% else %}
+    <li class="page-item disabled"><span class="page-link">下一页</span></li>
+    <li class="page-item disabled"><span class="page-link">»</span></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}

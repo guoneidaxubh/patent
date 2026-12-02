@@ -1,0 +1,22 @@
+{% extends 'patents/base.html' %}
+{% block title %}{% if fee %}编辑年费{% else %}添加年费{% endif %}{% endblock %}
+{% block content %}
+<div class="card mx-auto" style="max-width: 600px;">
+    <div class="card-header">{% if fee %}编辑年费{% else %}添加年费{% endif %} · {{ patent.title }}{% if fee %}（第{{ fee.year }}年）{% endif %}</div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary">保存</button>
+            <a href="{% url 'patent_detail' patent.pk %}" class="btn btn-outline-secondary">取消</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

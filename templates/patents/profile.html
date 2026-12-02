@@ -1,0 +1,29 @@
+{% extends 'patents/base.html' %}
+{% block title %}个人信息{% endblock %}
+{% block content %}
+<div class="card mx-auto" style="max-width: 560px;">
+    <div class="card-header">个人信息</div>
+    <div class="card-body">
+        <dl class="row mb-3">
+            <dt class="col-sm-4">用户名</dt>
+            <dd class="col-sm-8">{{ user.username }}</dd>
+            <dt class="col-sm-4">角色</dt>
+            <dd class="col-sm-8">{% if user.is_superuser %}管理员{% else %}成员{% endif %}</dd>
+        </dl>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary">保存</button>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">返回</a>
+        </form>
+        <div class="form-text mt-2">邮箱用于接收提醒/回复邮件，请填写有效邮箱。</div>
+    </div>
+</div>
+{% endblock %}

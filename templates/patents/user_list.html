@@ -1,0 +1,52 @@
+{% extends 'patents/base.html' %}
+{% block title %}用户管理{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3>用户管理</h3>
+    <a href="{% url 'user_create' %}" class="btn btn-primary">新增账号</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+        <tr><th>用户名</th><th>姓名</th><th>邮箱</th><th>电话</th><th>部门/课题组</th><th>角色</th><th>操作</th></tr>
+        </thead>
+        <tbody>
+        {% for u in users %}
+        <tr>
+            <td>{{ u.username }}</td>
+            <td>{{ u.first_name|default:'—' }}</td>
+            <td>{{ u.email|default:'—' }}</td>
+            <td>{{ u.profile.phone|default:'—' }}</td>
+            <td>{{ u.profile.department|default:'—' }}</td>
+            <td>{% if u.is_superuser %}<span class="badge bg-warning text-dark">管理员</span>{% else %}<span class="badge bg-secondary">成员</span>{% endif %}</td>
+            <td>
+                <a href="{% url 'user_reset_password' u.pk %}" class="btn btn-sm btn-outline-primary">重置密码</a>
+                {% if u != request.user %}
+                <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#delUser{{ u.pk }}">删除</button>
+                <div class="modal fade" id="delUser{{ u.pk }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog"><div class="modal-content">
+                        <form method="post" action="{% url 'user_delete' u.pk %}">
+                            {% csrf_token %}
+                            <div class="modal-header">
+                                <h5 class="modal-title">删除账号</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                确认删除账号「{{ u.username }}」？该用户名下的专利负责人会置空，专利数据不会被删除。
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                                <button type="submit" class="btn btn-danger">确认删除</button>
+                            </div>
+                        </form>
+                    </div></div>
+                </div>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

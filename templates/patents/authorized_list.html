@@ -1,0 +1,40 @@
+{% extends 'patents/base.html' %}
+{% block title %}授权专利{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3>授权专利</h3>
+    {% if user.is_superuser %}<a href="{% url 'authorized_export' %}" class="btn btn-outline-success">导出 Excel</a>{% endif %}
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+        <tr>
+            <th>专利名称</th><th>类型</th><th>申请号</th><th>专利号</th><th>当前状态</th><th><a href="{{ owner_sort_url }}" class="text-decoration-none">负责人{% if sort == 'owner' %} ▲{% elif sort == '-owner' %} ▼{% endif %}</a></th><th>更新时间</th><th>操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for p in patents %}
+        <tr>
+            <td><a href="{% url 'patent_detail' p.pk %}">{{ p.title }}</a></td>
+            <td>{{ p.patent_type|default:'—' }}</td>
+            <td>{{ p.application_number|default:'—' }}</td>
+            <td>{{ p.patent_number|default:'—' }}</td>
+            <td><span class="badge {{ p.status|status_badge }}">{{ p.status|default:'—' }}</span></td>
+            <td>{{ p.owner|display_name|default:'—' }}</td>
+            <td>{{ p.updated_at|date:'Y-m-d' }}</td>
+            <td>
+                <a href="{% url 'patent_detail' p.pk %}" class="btn btn-sm btn-outline-primary">查看</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-muted">暂无授权专利。</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="mt-3">
+    {% include 'patents/_pagination.html' with page_obj=patents querystring=sort_qs %}
+</div>
+{% endblock %}

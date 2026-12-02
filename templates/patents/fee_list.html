@@ -1,0 +1,76 @@
+{% extends 'patents/base.html' %}
+{% block title %}年费管理{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3>{% if is_admin %}年费管理{% else %}我的年费{% endif %}</h3>
+    {% if is_admin %}<a href="{% url 'fee_export' %}" class="btn btn-outline-success">导出 Excel</a>{% endif %}
+</div>
+
+<div class="card mb-4 border-danger"><div class="card-header text-bg-danger">未缴 · 已逾期</div>
+    <div class="card-body p-0">
+        <table class="table table-sm mb-0 align-middle">
+            <thead><tr><th>专利</th><th>申请号</th><th>年度</th><th>金额</th><th><a href="{{ due_sort_url }}" class="text-decoration-none">截止日期{% if sort == 'due_date' %} ▲{% elif sort == '-due_date' %} ▼{% endif %}</a></th><th>负责人</th><th></th></tr></thead>
+            <tbody>
+            {% for fee in unpaid_overdue %}
+            <tr>
+                <td><a href="{% url 'patent_detail' fee.patent.pk %}">{{ fee.patent.title }}</a></td>
+                <td>{{ fee.patent.application_number|default:'—' }}</td><td>第{{ fee.year }}年</td><td>¥{{ fee.amount }}</td>
+                <td class="text-danger">{{ fee.due_date }}</td>
+                <td>{{ fee.patent.owner|display_name|default:'—' }}</td>
+                <td class="text-nowrap">
+                    {% if is_admin %}{% include 'patents/_mark_paid_modal.html' with fee=fee %} <a href="{% url 'fee_edit' fee.pk %}" class="btn btn-sm btn-outline-primary">编辑</a>{% else %}<span class="text-muted">—</span>{% endif %}
+                </td>
+            </tr>
+            {% empty %}<tr><td colspan="7" class="text-muted text-center py-3">无逾期未缴年费。</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card mb-4 border-warning"><div class="card-header text-bg-warning">未缴 · 未到期</div>
+    <div class="card-body p-0">
+        <table class="table table-sm mb-0 align-middle">
+            <thead><tr><th>专利</th><th>申请号</th><th>年度</th><th>金额</th><th><a href="{{ due_sort_url }}" class="text-decoration-none">截止日期{% if sort == 'due_date' %} ▲{% elif sort == '-due_date' %} ▼{% endif %}</a></th><th>负责人</th><th></th></tr></thead>
+            <tbody>
+            {% for fee in unpaid_upcoming %}
+            <tr>
+                <td><a href="{% url 'patent_detail' fee.patent.pk %}">{{ fee.patent.title }}</a></td>
+                <td>{{ fee.patent.application_number|default:'—' }}</td><td>第{{ fee.year }}年</td><td>¥{{ fee.amount }}</td>
+                <td>{{ fee.due_date }}</td>
+                <td>{{ fee.patent.owner|display_name|default:'—' }}</td>
+                <td class="text-nowrap">
+                    {% if is_admin %}{% include 'patents/_mark_paid_modal.html' with fee=fee %} <a href="{% url 'fee_edit' fee.pk %}" class="btn btn-sm btn-outline-primary">编辑</a>{% else %}<span class="text-muted">—</span>{% endif %}
+                </td>
+            </tr>
+            {% empty %}<tr><td colspan="7" class="text-muted text-center py-3">无未缴未到期年费。</td></tr>{% endfor %}
+            </tbody>
+        </table>
+        <div class="p-2">
+            {% include 'patents/_pagination.html' with page_obj=unpaid_upcoming page_param='upcoming_page' querystring=sort_qs %}
+        </div>
+    </div>
+</div>
+
+<div class="card"><div class="card-header">已缴</div>
+    <div class="card-body p-0">
+        <table class="table table-sm mb-0 align-middle">
+            <thead><tr><th>专利</th><th>申请号</th><th>年度</th><th>金额</th><th><a href="{{ due_sort_url }}" class="text-decoration-none">截止日期{% if sort == 'due_date' %} ▲{% elif sort == '-due_date' %} ▼{% endif %}</a></th><th>缴费日期</th><th>缴费人</th><th></th></tr></thead>
+            <tbody>
+            {% for fee in paid_fees %}
+            <tr>
+                <td><a href="{% url 'patent_detail' fee.patent.pk %}">{{ fee.patent.title }}</a></td>
+                <td>{{ fee.patent.application_number|default:'—' }}</td><td>第{{ fee.year }}年</td><td>¥{{ fee.amount }}</td>
+                <td>{{ fee.due_date }}</td>
+                <td class="text-success">{{ fee.paid_date|default:'—' }}</td>
+                <td>{{ fee.payer|default:'—' }}</td>
+                <td class="text-nowrap">{% if is_admin %}<a href="{% url 'fee_edit' fee.pk %}" class="btn btn-sm btn-outline-primary">编辑</a>{% endif %}</td>
+            </tr>
+            {% empty %}<tr><td colspan="8" class="text-muted text-center py-3">暂无已缴年费。</td></tr>{% endfor %}
+            </tbody>
+        </table>
+        <div class="p-2">
+            {% include 'patents/_pagination.html' with page_obj=paid_fees querystring=sort_qs %}
+        </div>
+    </div>
+</div>
+{% endblock %}
